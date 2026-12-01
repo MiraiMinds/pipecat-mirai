@@ -4,6 +4,8 @@
 voice agents: natural voices in Hindi, Hinglish, Gujarati, English, Tamil and
 Telugu, and speech-to-text in ten Indian languages.
 
+Part of [Voice Infra](https://voice.miraiminds.co): AI calling agents and speech APIs for India ([pricing](https://voice.miraiminds.co/pricing), [docs](https://docs.miraiminds.co/v2/pipecat)).
+
 - **`MiraiTTSService`**: Mirai's voices in your Pipecat pipeline. One service,
   defaults that hold up under load: it streams over one WebSocket per call from
   Mirai's edge next to the speech GPUs, and finds its own way back to Mirai's
