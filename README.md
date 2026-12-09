@@ -6,6 +6,8 @@ Telugu, and speech-to-text in ten Indian languages.
 
 Part of [Voice Infra](https://voice.miraiminds.co): AI calling agents and speech APIs for India ([pricing](https://voice.miraiminds.co/pricing), [docs](https://docs.miraiminds.co/v2/pipecat)).
 
+Each language's API on one page, with code: text to speech in [Hindi](https://voice.miraiminds.co/developers/hindi-text-to-speech-api), [Gujarati](https://voice.miraiminds.co/developers/gujarati-text-to-speech-api), [Indian English](https://voice.miraiminds.co/developers/indian-english-text-to-speech-api), [Tamil](https://voice.miraiminds.co/developers/tamil-text-to-speech-api) and [Telugu](https://voice.miraiminds.co/developers/telugu-text-to-speech-api); speech to text in [Hindi](https://voice.miraiminds.co/developers/hindi-speech-to-text-api), [Gujarati](https://voice.miraiminds.co/developers/gujarati-speech-to-text-api), [Marathi](https://voice.miraiminds.co/developers/marathi-speech-to-text-api), [Punjabi](https://voice.miraiminds.co/developers/punjabi-speech-to-text-api), [Bengali](https://voice.miraiminds.co/developers/bengali-speech-to-text-api) and [the rest](https://voice.miraiminds.co/developers).
+
 - **`MiraiTTSService`**: Mirai's voices in your Pipecat pipeline. One service,
   defaults that hold up under load: it streams over one WebSocket per call from
   Mirai's edge next to the speech GPUs, and finds its own way back to Mirai's
