@@ -4,6 +4,20 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.6.3] - 2026-12-18
+
+### Fixed
+
+- **Every Mirai voice is known, and none is warned about by mistake.** The
+  package knew only `ashu`, `neha`, `shruti` and `sameer`, so a voice such as
+  `anjali` logged "voice 'anjali' is not one of ashu, neha, shruti, sameer" at
+  start, which read as if the voice could not be used. The request always went
+  out and Mirai spoke the voice; only the warning was wrong. `VOICES` now lists
+  all nine (`ankit`, `anjali`, `ami`, `ashu`, `neha`, `shruti`, `sameer`,
+  `munshi`, `tanvi`), a custom voice id (`cv_…`) is never warned about, and
+  the warning for an unknown name says the request is sent anyway and that
+  Mirai refuses a voice it does not have.
+
 ## [0.6.2] - 2026-10-27
 
 ### Changed

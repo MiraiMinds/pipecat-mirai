@@ -72,7 +72,7 @@ async def main(args):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--voice", default="neha", help="ashu, neha, shruti or sameer")
+    p.add_argument("--voice", default="neha", help="ankit, anjali, ami, ashu, neha, shruti, sameer, munshi or tanvi")
     p.add_argument("--base-url", default=DEFAULT_BASE_URL, help="Mirai API base URL, including /v1")
     p.add_argument("--text", default="नमस्ते, मैं आपकी कैसे मदद कर सकती हूँ?")
     p.add_argument("--sample-rate", type=int, default=24000)
