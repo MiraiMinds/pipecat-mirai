@@ -94,6 +94,16 @@ def errors_in(frames):
     return [f for f in frames if isinstance(f, ErrorFrame)]
 
 
+def transcript(frames):
+    """The text of TTSTextFrames, joined as Pipecat's assistant aggregator joins them.
+
+    Before Pipecat 1.15 a streamed reply came back as its tokens, spaces
+    included; from 1.15 it comes back a sentence per frame, with
+    ``includes_inter_frame_spaces=False``, and the reader puts the space in.
+    """
+    return "".join(f.text if f.includes_inter_frame_spaces else f" {f.text}" for f in frames)
+
+
 def llm_turn(*tokens):
     return [LLMFullResponseStartFrame(), *(TextFrame(t) for t in tokens), LLMFullResponseEndFrame()]
 
@@ -237,7 +247,7 @@ async def test_token_mode_streams_tokens_and_flushes_at_the_end():
     assert audio_of(down, 8000) == b"".join(tone(0.4, 8000) for _ in SENTENCES)
     assert len(rec.of(TTSStoppedFrame)) == 1
     # The assistant's transcript still gets the whole reply.
-    assert "".join(f.text for f in rec.of(TTSTextFrame)).split() == "".join(TOKENS).split()
+    assert transcript(rec.of(TTSTextFrame)).split() == "".join(TOKENS).split()
     # Usage is what Mirai billed, once per sentence, and nothing else.
     usage = [d.value for f in rec.of(MetricsFrame) for d in f.data if isinstance(d, TTSUsageMetricsData)]
     assert usage == [11, 11, 11]

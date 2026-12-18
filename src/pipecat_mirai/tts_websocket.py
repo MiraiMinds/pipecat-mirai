@@ -669,13 +669,44 @@ class MiraiTTSService(_HTTPSpeech, WebsocketTTSService):
             self._fall_back(exc)  # the endpoint is gone: carry on over HTTP
             return True
 
+    # Pipecat 1.13 and later end every audio context when a socket is replaced
+    # (``WebsocketTTSService._close_connection_contexts``, on a reconnect and on
+    # a disconnect), and move the turn to a new context id, on the view that a
+    # provider can't resume a context on a new socket. This service does resume
+    # it: ``_abandon_turns`` resends the rest of a reply a drop cut short, once,
+    # under a fresh Mirai context id but into the same Pipecat audio context,
+    # and ends each context itself (``_maybe_complete``). Letting Pipecat end
+    # the context first would drop that resend, so the reply was lost
+    # ("completed with no audio"). Before 1.13 nothing calls this.
+    async def _close_connection_contexts(self):
+        """Leave the audio contexts open: the service settles them itself."""
+
+    # Pipecat 1.19 holds back a handshake after failed ones, counting every
+    # attempt the service makes, and after four in a row reports the service
+    # unusable. This service has its own policy for each refusal: the edge is
+    # left alone for a while and the call opens on ``url``, a 429 is retried for
+    # ``CONNECT_RETRY_SECS``, an unreachable endpoint moves the call to HTTP,
+    # and the rest are reported once, in Mirai's words. Counting the edge's
+    # refusal against the gateway (or each 429) would stop the very attempt
+    # that policy makes, so handshakes are neither held back nor counted here,
+    # as before 1.19.
+    def _check_connect_allowed(self):
+        """Every handshake this service asks for is made."""
+
+    async def _record_connect_failure(self, error: Exception):
+        """A failed handshake is handled where it is made (see above)."""
+
     async def _disconnect_websocket(self):
-        websocket, self._websocket = self._websocket, None
+        websocket = self._websocket
         await self._abandon_turns(intentional=self._disconnecting)
         if websocket is None:
             return
-        # A plain close: Mirai drops (and doesn't bill) anything unsent.
+        # A plain close: Mirai drops (and doesn't bill) anything unsent. The
+        # reference is dropped after the close: Pipecat 1.16 and later abort a
+        # socket that is replaced while still open, which would skip it.
         await _close_quietly(websocket)
+        if self._websocket is websocket:
+            self._websocket = None
         logger.debug(f"{self}: disconnected from Mirai")
         await self._call_event_handler("on_disconnected")
 
