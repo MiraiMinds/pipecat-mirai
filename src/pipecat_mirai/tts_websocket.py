@@ -70,10 +70,11 @@ from pipecat_mirai.tts import (
     FRAME_SECS,
     SERVER_SAMPLE_RATES,
     SOURCE_SAMPLE_RATE,
-    VOICES,
     MiraiTTSSettings,
     _check_server_rate,
     _HTTPSpeech,
+    is_known_voice,
+    unknown_voice_message,
 )
 
 DEFAULT_WEBSOCKET_URL = "wss://sandbox.voice.miraiminds.co/v1/audio/speech/stream"
@@ -431,8 +432,8 @@ class MiraiTTSService(_HTTPSpeech, WebsocketTTSService):
         rate = self.sample_rate
         self._frame_bytes = max(1, round(rate * FRAME_SECS)) * 2
         self._prebuffer_bytes = round(rate * self._prebuffer_secs) * 2
-        if self._settings.voice not in VOICES:
-            logger.warning(f"{self}: voice {self._settings.voice!r} is not one of {', '.join(VOICES)}")
+        if not is_known_voice(self._settings.voice):
+            logger.warning(f"{self}: {unknown_voice_message(self._settings.voice)}")
         requested = self._requested_server_rate()
         asked = f"{requested} Hz" if requested else f"its default {SOURCE_SAMPLE_RATE} Hz"
         logger.debug(f"{self}: asking Mirai for {asked} PCM; output {rate} Hz")
@@ -807,8 +808,8 @@ class MiraiTTSService(_HTTPSpeech, WebsocketTTSService):
         """Apply a settings delta; a new voice or model applies from the next sentence."""
         changed = await super()._update_settings(delta)
         if changed.keys() & {"voice", "model"}:
-            if self._settings.voice not in VOICES:
-                logger.warning(f"{self}: voice {self._settings.voice!r} is not one of {', '.join(VOICES)}")
+            if not is_known_voice(self._settings.voice):
+                logger.warning(f"{self}: {unknown_voice_message(self._settings.voice)}")
             if self._is_open():
                 try:
                     await self._send(self._session_update())

@@ -50,7 +50,12 @@ DEFAULT_BASE_URL = "https://sandbox.voice.miraiminds.co/v1"
 SOURCE_SAMPLE_RATE = 48000
 # PCM rates the server can produce on request (the ``sample_rate`` request field).
 SERVER_SAMPLE_RATES = (8000, 16000, 22050, 24000, 44100, 48000)
-VOICES = ("ashu", "neha", "shruti", "sameer")
+# Mirai's voices (GET /v2/voices). A workspace's own custom voices (ids that
+# start with ``cv_``) work too. The server is the authority: a voice it does not
+# have is refused with a 400 that lists the ones it does.
+VOICES = ("ankit", "anjali", "ami", "ashu", "neha", "shruti", "sameer", "munshi", "tanvi")
+CUSTOM_VOICE_PREFIX = "cv_"
+
 # Audio is pushed downstream in frames of this length, whatever size the network
 # reads are. 40 ms is what Pipecat's output transports send per write by default.
 FRAME_SECS = 0.04
@@ -63,13 +68,28 @@ RETRY_BUDGET_SECS = 3.0
 FAST_RETRY_DELAY_SECS = 0.1
 
 
+def is_known_voice(voice: str | None) -> bool:
+    """Whether ``voice`` is one of Mirai's voices or a custom voice id (``cv_…``)."""
+    v = (voice or "").strip()
+    return v in VOICES or v.startswith(CUSTOM_VOICE_PREFIX)
+
+
+def unknown_voice_message(voice: str | None) -> str:
+    """The warning for a voice this package does not know; the request still goes out."""
+    return (
+        f"voice {voice!r} is not a Mirai voice this package knows ({', '.join(VOICES)},"
+        f" or a custom voice id cv_…); sending it anyway, Mirai will refuse it if it does not exist"
+    )
+
+
 @dataclass
 class MiraiTTSSettings(TTSSettings):
     """Runtime-updatable settings for :class:`MiraiTTSService`.
 
     Parameters:
         model: Mirai model name. Defaults to ``"mira-tts"``.
-        voice: One of ``ashu``, ``neha``, ``shruti`` or ``sameer``.
+        voice: One of ``ankit``, ``anjali``, ``ami``, ``ashu``, ``neha``, ``shruti``,
+            ``sameer``, ``munshi`` or ``tanvi``, or a custom voice id (``cv_…``).
         language: Unused; the model reads the script of the input text
             (Devanagari Hindi, Hinglish, Gujarati).
     """
@@ -490,8 +510,8 @@ class MiraiHttpTTSService(_HTTPSpeech, TTSService):
     async def start(self, frame: StartFrame):
         """Start the service; the output sample rate is known from here on."""
         await super().start(frame)
-        if self._settings.voice not in VOICES:
-            logger.warning(f"{self}: voice {self._settings.voice!r} is not one of {', '.join(VOICES)}")
+        if not is_known_voice(self._settings.voice):
+            logger.warning(f"{self}: {unknown_voice_message(self._settings.voice)}")
         requested = self._http_rate()
         asked = f"{requested} Hz" if requested else f"its default {SOURCE_SAMPLE_RATE} Hz"
         logger.debug(f"{self}: asking Mirai for {asked} PCM; output {self.sample_rate} Hz")

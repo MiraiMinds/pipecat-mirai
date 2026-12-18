@@ -52,10 +52,18 @@ production (10 calls starting at once, interruptions, a busy event loop).
 
 | Voice | |
 |---|---|
+| `ankit` | male |
+| `anjali` | female |
+| `ami` | female |
 | `ashu` | male |
 | `neha` | female (default) |
 | `shruti` | female |
 | `sameer` | male |
+| `munshi` | male |
+| `tanvi` | female |
+
+A custom voice you made in the console works too: pass its id (`cv_…`) as the
+voice. [Hear every voice](https://docs.miraiminds.co/v2/voices) before you pick.
 
 Write Hindi in Devanagari and English words in Latin script, as people actually
 type Hinglish: `आपका order कल deliver होगा।`

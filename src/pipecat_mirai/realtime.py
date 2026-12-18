@@ -222,7 +222,8 @@ class MiraiRealtimeLLMService(OpenAIRealtimeLLMService):
             metadata: Echoed on the call and in every webhook; never shown to the model.
             webhook_url: Where this session's webhooks go.
             max_duration_secs: End the session after this many seconds (30 to 1800).
-            voice: ``ashu``, ``neha``, ``shruti`` or ``sameer``. Defaults to the agent's
+            voice: ``ankit``, ``anjali``, ``ami``, ``ashu``, ``neha``, ``shruti``, ``sameer``,
+                ``munshi`` or ``tanvi``, or a custom voice id (``cv_…``). Defaults to the agent's
                 voice with ``agent_id``, otherwise ``neha``.
             language: The caller's and the agent's language, such as ``"hi"``.
                 Leave it out to detect the caller's language.
