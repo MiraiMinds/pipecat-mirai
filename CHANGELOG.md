@@ -4,6 +4,29 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.6.4] - 2026-12-18
+
+### Fixed
+
+- **Works on current Pipecat, 1.8.1 through 1.19.** The package required
+  Pipecat below 1.13, so on any newer Pipecat `pip install pipecat-mirai`
+  quietly installed 0.6.0, which allows it but loses a reply when the
+  text-to-speech socket drops. It now requires `pipecat-ai>=1.8.1,<2` and is
+  tested on 1.8.1, 1.12.0, 1.13.0 and the newest Pipecat every day.
+- **A dropped socket keeps the reply on Pipecat 1.13 and later.** When the
+  text-to-speech socket drops mid-reply, the service reopens it and the rest of
+  the reply is spoken once on the new socket, from the first sentence the
+  caller hadn't started hearing, as on 1.12. Pipecat 1.13 ended the reply's
+  audio when the socket was replaced, so the resent text was never heard
+  ("completed with no audio"); the service now ends its replies itself.
+- **A 429 on the socket is still retried, and a dead edge still hands the call
+  to the gateway, on Pipecat 1.19.** Pipecat 1.19 holds back a new connection
+  after failed ones and gives up after four. The service keeps its own rules
+  instead: a refused edge is left alone for a while and the call opens on the
+  API, a 429 is retried for up to 5 s, and other refusals are reported once.
+- A socket closed at the end of a call is closed cleanly on Pipecat 1.16 and
+  later, not cut off.
+
 ## [0.6.3] - 2026-12-18
 
 ### Fixed

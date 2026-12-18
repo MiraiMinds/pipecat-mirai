@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Daily, so a new Pipecat release that breaks the package shows up as a red
+  # run on main (the "latest" leg installs the newest Pipecat).
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
 
 jobs:
   test:
@@ -12,7 +17,7 @@ jobs:
       fail-fast: false
       matrix:
         python: ["3.11", "3.12"]
-        pipecat: ["1.8.1", "latest"]
+        pipecat: ["1.8.1", "1.12.0", "1.13.0", "latest"]
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
@@ -21,6 +26,7 @@ jobs:
           uv venv --python ${{ matrix.python }}
           if [ "${{ matrix.pipecat }}" = "latest" ]; then PIPECAT="pipecat-ai[websocket]"; else PIPECAT="pipecat-ai[websocket]==${{ matrix.pipecat }}"; fi
           uv pip install -e . "$PIPECAT" pytest pytest-asyncio ruff
+          .venv/bin/python -c "import pipecat; print('pipecat-ai', pipecat.__version__)"
       - name: Lint
         run: |
           .venv/bin/ruff check .
