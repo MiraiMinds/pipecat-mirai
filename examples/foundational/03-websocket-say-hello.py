@@ -114,7 +114,11 @@ async def main(args):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--voice", default="neha", help="ankit, anjali, ami, ashu, neha, shruti, sameer, munshi or tanvi")
+    p.add_argument(
+        "--voice",
+        default="neha",
+        help="ankit, anjali, ami, ashu, neha, shruti, sameer, munshi or tanvi",
+    )
     p.add_argument("--url", default=DEFAULT_WEBSOCKET_URL, help="Mirai's streaming TTS WebSocket URL")
     p.add_argument("--text", default=REPLY)
     p.add_argument("--tokens", action="store_true", help="send every chunk as it comes (token mode)")
