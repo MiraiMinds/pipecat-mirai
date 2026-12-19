@@ -28,9 +28,9 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/MiraiMinds/pipecat-mirai"
+Homepage = "https://github.com/infinite-inference/pipecat-mirai"
 Documentation = "https://docs.miraiminds.co"
-Issues = "https://github.com/MiraiMinds/pipecat-mirai/issues"
+Issues = "https://github.com/infinite-inference/pipecat-mirai/issues"
 
 [dependency-groups]
 dev = [
