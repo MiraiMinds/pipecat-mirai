@@ -15,7 +15,7 @@
 
 Runs without cloning the repo, too (uv installs pipecat-mirai for it):
 
-    uv run https://raw.githubusercontent.com/MiraiMinds/pipecat-mirai/main/examples/foundational/01-say-hello.py
+    uv run https://raw.githubusercontent.com/infinite-inference/pipecat-mirai/main/examples/foundational/01-say-hello.py
 
 No room, microphone, LLM or STT is needed. The request is billed like any other
 synthesis.
